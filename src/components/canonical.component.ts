@@ -52,8 +52,11 @@ export function canonicalRoute(
  *
  * @remarks
  * It wraps `transformHead` of the VitePress configuration and keeps a hook that the site set before.
- * The link follows the site base and `cleanUrls`,
- * and it starts with `sitemap.hostname` when the site sets one, since search engines prefer an absolute URL.
+ * The link follows `cleanUrls`, and it starts with `sitemap.hostname` when the site sets one,
+ * since search engines prefer an absolute URL.
+ * VitePress writes the sitemap entries as that hostname followed by the page path, without the site base,
+ * so a site served below a base puts the base in the hostname, and the link follows the same rule.
+ * Without a hostname the link starts with the site base.
  * It does nothing when `versionsConfig.canonical` is `false`.
  *
  * @example
@@ -72,7 +75,7 @@ export function parseCanonical(): void {
 
     const { transformHead, sitemap, base = '/', cleanUrls = false } = vitepressConfig;
     const trimmed = base.replace(/^\/+|\/+$/g, '');
-    const prefix = `${ sitemap?.hostname.replace(/\/+$/, '') ?? '' }${ trimmed ? `/${ trimmed }` : '' }`;
+    const root = sitemap?.hostname ? sitemap.hostname.replace(/\/*$/, '/') : `/${ trimmed ? `${ trimmed }/` : '' }`;
 
     vitepressConfig.transformHead = async (context: TransformContext): Promise<Array<HeadConfig> | void> => {
         const head = await transformHead?.(context);
@@ -81,6 +84,6 @@ export function parseCanonical(): void {
 
         const path = route.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, cleanUrls ? '' : '.html');
 
-        return [ ...head ?? [], [ 'link', { rel: 'canonical', href: `${ prefix }/${ encodeURI(path) }` }]];
+        return [ ...head ?? [], [ 'link', { rel: 'canonical', href: `${ root }${ encodeURI(path) }` }]];
     };
 }
