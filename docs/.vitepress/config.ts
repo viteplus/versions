@@ -51,6 +51,9 @@ export default defineVersionedConfig({
     title: 'versions',
     base: '/versions/',
     description: 'A versioning plugin for VitePress',
+    sitemap: {
+        hostname: 'https://viteplus.github.io/versions/'
+    },
     head: [
         [ 'link', { rel: 'icon', type: 'image/png', href: '/versions/logo.png' }],
         [ 'meta', { name: 'theme-color', content: '#ff7e17' }],
