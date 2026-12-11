@@ -36,6 +36,10 @@
             "types": "./components/fallback.component.ts",
             "import": "./components/fallback.component.ts"
         },
+        "./version": {
+            "types": "./components/version.component.ts",
+            "import": "./components/version.component.ts"
+        },
         "./components/*": "./components/*"
     },
     "files": [
@@ -79,9 +83,13 @@
         "@remotex-labs/xbuild": "^3.1.1"
     },
     "peerDependencies": {
+        "vue": ">=3.3.0",
         "vitepress": "^1.6.4 || ^2.0.0-0"
     },
     "peerDependenciesMeta": {
+        "vue": {
+            "optional": true
+        },
         "vitepress": {
             "optional": true
         }
