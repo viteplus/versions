@@ -1,37 +1,24 @@
 # Release Notes
 
-What changed in each release of `@viteplus/versions`. The current line is `v3.1.x`; for
+What changed in each release of `@viteplus/versions`. The current line is `v3.2.x`; for
 the previous lines see [Earlier releases](#earlier-releases).
 
-## v3.1.1
+## v3.2.0
 
-- **Fixed**: An address that names no version, such as `/guide`, opened the latest page with an empty body on a built
-  site until a refresh. The host serves `404.html` for it, and on a first load VitePress keeps the not-found markup and
-  loads the page without its content. `404.html` now opens the latest page with a new request, and hides the not-found
-  page so it never shows. The back button skips the address without a version, and the root `index.html` and
-  `vitepress dev` still change the address in place, see [Addresses Without a Version](guide/features/unversioned).
-  ([#61](https://github.com/viteplus/versions/issues/61))
+- **Added**: [`VersionBanner`](guide/features/banner) shows a notice on every page outside the latest version, with a
+  link to the same page in the latest version. Its texts take props, so each locale can translate them.
 
-## v3.1.0
+- **Added**: [`useVersion`](guide/features/banner#building-your-own), exported as `@viteplus/versions/version`, gives a
+  theme component the version of the page, the latest version, and links to the same page in any version.
 
-- **Fixed**: A `link` in the frontmatter, such as a `hero.actions` button of a home page, `features`, or `prev` and
-  `next`, left the version, so `link: /guide` answered 404. Every `link` in the frontmatter now goes into the version
-  of its page, as absolute markdown links do.
+- **Added**: [`canonical`](guide/config/configuration#canonical), on by default, adds a canonical link from every page
+  outside the latest version to the same page in the latest version, so search engines rank the latest docs first.
 
-- **Added**: An address that names no version, such as `/guide` or `/de/guide`, opens the same page of the latest
-  version instead of answering 404, without building any page twice, see
-  [Addresses Without a Version](guide/features/unversioned).
-  ([#61](https://github.com/viteplus/versions/issues/61))
-
-- **Added**: [`installVersionFallback`](guide/features/switchers#step-1b-catch-switches-onto-missing-pages) also sends
-  an in-app link without a version, such as `/guide` in a Vue component, to the latest version.
-
-- **Changed**: The switchers list the versions newest first, the current one on top, so `v2.3.x` comes before
-  `v2.2.x`. Numbers in a name compare by value, so `v2.10.x` comes before `v2.9.x`. They were listed in the order of
-  the archive folders on disk, oldest first.
+- **Changed**: `vue` is listed as an optional peer dependency, since the components import it.
 
 ## Earlier releases
 
+- [v3.1.x](/v3.1.x/release) - the 3.1 line (archived docs).
 - [v3.0.x](/v3.0.x/release) - the 3.0 line (archived docs).
 - [v2.3.x](/v2.3.x/release) - the 2.3 line (archived docs).
 - [v2.2.x](/v2.2.x/release) - the 2.2 line (archived docs).

@@ -31,6 +31,7 @@ export default defineVersionedConfig({
 | `archive`            | `string`                              | Directory whose subfolders are archived versions          |
 | `versionSwitcher`    | `object` or `false`                   | The version dropdown, `false` disables it                 |
 | `hooks.rewritesHook` | `(source, version, locale) => string` | Maps a content file to its final URL                      |
+| `canonical`          | `boolean`                             | Canonical links from other versions to the latest         |
 
 Every option has a default, listed under [Defaults](#defaults).
 
@@ -209,6 +210,23 @@ See [URL Path Rewrites](./rewrites) for customizing how content files map to URL
 See [Version Switcher](../features/switchers) for the dropdown and the `VersionSwitcher`
 component.
 
+## `canonical`
+
+Every version publishes its own copy of most pages, so search engines see the same page many times and may rank an
+old copy above the latest one. With `canonical: true`, the default, the build adds a canonical link to every page
+outside the latest version that the latest version also publishes:
+
+```html
+<!-- in the head of /v1.x/guide.html, with latest: 'v2.x' -->
+<link rel="canonical" href="https://example.com/v2.x/guide.html">
+```
+
+- The link starts with `sitemap.hostname` when the site sets one, and with the site base otherwise.
+- A page that the latest version does not publish gets no link, so it stays indexed on its own.
+- The pages of the latest version get no link either.
+
+Set `canonical: false` when the site writes canonical links of its own.
+
 ## Defaults
 
 Anything you omit falls back to:
@@ -227,7 +245,8 @@ const defaultConfiguration = {
         versionSwitcher: {
             text: 'Switch Version',
             includeCurrentVersion: true
-        }
+        },
+        canonical: true
     }
 };
 ```
@@ -238,4 +257,5 @@ const defaultConfiguration = {
 - [URL Path Rewrites](./rewrites)
 - [Sidebar](./sidebar)
 - [Version Switcher](../features/switchers)
+- [Version Banner](../features/banner)
 - [Release Notes](../../release)
