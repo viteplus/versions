@@ -247,6 +247,8 @@ outside the latest version that the latest version also publishes:
 ```
 
 - The link starts with `sitemap.hostname` when the site sets one, and with the site base otherwise.
+  As in the sitemap of VitePress, a site served below a base puts the base in the hostname,
+  such as `https://example.github.io/docs/`, and the link adds nothing to it.
 - A page that the latest version does not publish gets no link, so it stays indexed on its own.
 - The pages of the latest version get no link either.
 
