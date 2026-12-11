@@ -26,7 +26,7 @@ export default defineVersionedConfig({
 |----------------------|---------------------------------------|-----------------------------------------------------------|
 | `current`            | `string`                              | Label of the version in `sources`                         |
 | `latest`             | `string`                              | The stable version, the one readers open at the root URL  |
-| `versions`           | `object`                              | Per-version settings: a switcher `label`, a source `path` |
+| `versions`           | `object`                              | Per-version settings: `label`, `path`, `hidden`           |
 | `sources`            | `string`                              | Directory holding the current version's content           |
 | `archive`            | `string`                              | Directory whose subfolders are archived versions          |
 | `versionSwitcher`    | `object` or `false`                   | The version dropdown, `false` disables it                 |
@@ -146,6 +146,31 @@ docs/
 VitePress builds only the files inside the docs root, so the folder has to exist inside it.
 It also has to be a folder of its own: a `path` inside `sources` or an archive folder would hand its pages to both versions.
 A `path` on the current version is rejected, since [`sources`](#sources) already places it.
+
+### `hidden`
+
+Leaves the version out of both version switchers and out of [`versions.json`](#version-manifest).
+The version is still built and served at `/<name>/`, so links and bookmarks to it keep working.
+
+```ts
+versions: {
+    'v0.x': { hidden: true } // [!code focus]
+}
+```
+
+On a page of a hidden version, the switcher still shows it as the active version.
+The [`latest`](#latest) version is always listed, so `hidden` has no effect on it.
+
+### Version manifest
+
+The build writes `versions.json` at the root of the output, so a tool outside the site,
+such as a version badge or another site, can read the versions without parsing pages:
+
+```json
+{ "latest": "v2.x", "versions": [ { "name": "v2.x", "label": "v2.x" }, { "name": "v1.x", "label": "v1.x (LTS)" } ] }
+```
+
+It lists the versions in switcher order, newest first, and leaves out the hidden ones.
 
 ## Errors that stop the build
 
