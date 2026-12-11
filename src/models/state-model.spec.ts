@@ -100,6 +100,14 @@ describe('StateModel', () => {
             expect(state.labels).toEqual({ next: 'next', 'v1.x': 'v1.x (LTS)', 'v2.x': 'v2.x' });
         });
 
+        test('should hide a version from the listed ones, but never the latest version', () => {
+            const state = init({ latest: 'v2.x', versions: { 'v1.x': { hidden: true }, 'v2.x': { hidden: true } } });
+
+            expect(state.hidden).toEqual([ 'v1.x' ]);
+            expect(state.versionsList).toEqual([ 'next', 'v2.x', 'v1.x' ]);
+            expect(state.listedVersions).toEqual([ 'next', 'v2.x' ]);
+        });
+
         test('should reject version settings for a name that is no version', () => {
             expect(() => init({ versions: { 'v1.y': { label: 'typo' } } })).toThrow(/Version v1.y is neither/);
         });
