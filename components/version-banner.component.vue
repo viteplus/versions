@@ -46,10 +46,10 @@ function fill(text: string): string {
 </script>
 
 <template>
-    <div v-if="!isLatest" class="VPVersionBanner custom-block warning" role="note">
-        <p>
-            {{ fill(isPrerelease ? props.prereleaseText : props.text) }}
-            <VPLink :href="link(latest)">{{ fill(props.linkText) }}</VPLink>
-        </p>
+    <div v-if="!isLatest" class="VPVersionBanner" role="note">
+        <span class="text">{{ fill(isPrerelease ? props.prereleaseText : props.text) }}</span>
+        <VPLink class="link" :href="link(latest)">{{ fill(props.linkText) }}</VPLink>
     </div>
 </template>
+
+<style src="./styles/version-banner.css"></style>
