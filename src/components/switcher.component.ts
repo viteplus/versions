@@ -2,7 +2,7 @@
  * Type-only imports erased during TypeScript compilation.
  */
 
-import type { DefaultTheme } from 'vitepress';
+import type { DefaultTheme, SiteConfig } from 'vitepress';
 import type { VersionsConfigInterface } from '@interfaces/configuration.interface';
 import type { NavItemWithChildrenType, NavItemWithLinkType } from '@interfaces/nav.interface';
 
@@ -10,6 +10,8 @@ import type { NavItemWithChildrenType, NavItemWithLinkType } from '@interfaces/n
  * Imports
  */
 
+import { join } from 'path';
+import { writeFileSync } from 'fs';
 import { inject } from '@remotex-labs/xinject';
 import { StateModel } from '@models/state.model';
 
@@ -84,11 +86,16 @@ export function versionSwitcher(
  * It used to ride in the props of every switcher nav item, which repeated the routes of every version
  * in each of the locale entries and grew the site data with locales × versions × routes.
  *
+ * The build also writes `versions.json` at the root of the output,
+ * so a tool outside the site can read the latest version and the listed versions with their labels.
+ * It runs before a `buildEnd` hook that the site set, and leaves out the hidden versions.
+ *
  * @example
  * ```ts
  * parseVersioningData();
  * vitepressConfig.themeConfig.versioning;
- * // { versions: [ 'v2.x', 'v1.x' ], latestVersion: 'v2.x', labels: { ... }, routes: { ... }, locales: [ 'de' ] }
+ * // { versions: [ 'v2.x', 'v1.x' ], latestVersion: 'v2.x', hidden: [], labels: { ... }, routes: { ... }, locales: [ 'de' ] }
+ * // versions.json: { "latest": "v2.x", "versions": [ { "name": "v2.x", "label": "v2.x" }, ... ] }
  * ```
  *
  * @see https://github.com/viteplus/versions/issues/55
@@ -96,8 +103,15 @@ export function versionSwitcher(
  */
 
 export function parseVersioningData(): void {
-    const { vitepressConfig, routesMap, labels, versionsList, latest, localeSegments } = inject(StateModel);
-    const versioning = { routes: routesMap, labels, versions: versionsList, latestVersion: latest, locales: localeSegments };
+    const { vitepressConfig, routesMap, labels, versionsList, listedVersions, hidden, latest, localeSegments } = inject(StateModel);
+    const versioning = { routes: routesMap, labels, versions: versionsList, latestVersion: latest, hidden, locales: localeSegments };
+    const { buildEnd } = vitepressConfig;
 
     vitepressConfig.themeConfig = <DefaultTheme.Config> { ...vitepressConfig.themeConfig, versioning };
+    vitepressConfig.buildEnd = async (siteConfig: SiteConfig): Promise<void> => {
+        const versions = listedVersions.map(name => ({ name, label: labels[name] ?? name }));
+        writeFileSync(join(siteConfig.outDir, 'versions.json'), JSON.stringify({ latest, versions }));
+
+        await buildEnd?.(siteConfig);
+    };
 }

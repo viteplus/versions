@@ -2,6 +2,7 @@
  * Imports
  */
 
+import { writeFileSync } from 'fs';
 import { inject } from '@remotex-labs/xinject';
 import { parseVersioningData, versionSwitcher } from '@components/switcher.component';
 
@@ -80,28 +81,53 @@ describe('versionSwitcher', () => {
 });
 
 describe('parseVersioningData', () => {
-    test('should publish the versioning data once in the site theme and keep the theme of the user', () => {
-        const state: any = {
+    let state: any;
+
+    beforeEach(() => {
+        xJet.restoreAllMocks();
+
+        state = {
             latest: 'v2.x',
-            versionsList: [ 'v2.x', 'v1.x' ],
-            labels: { 'v1.x': 'v1.x (LTS)' },
+            versionsList: [ 'v2.x', 'v1.x', 'v0.x' ],
+            listedVersions: [ 'v2.x', 'v1.x' ],
+            hidden: [ 'v0.x' ],
+            labels: { 'v2.x': 'v2.x', 'v1.x': 'v1.x (LTS)' },
             routesMap: { 'v2.x': [ 'v2.x/index.md' ] },
             localeSegments: [ 'de' ],
             vitepressConfig: { themeConfig: { logo: '/logo.png' } }
         };
-        xJet.mock(inject).mockReturnValue(state);
 
+        xJet.mock(inject).mockReturnValue(state);
+        xJet.mock(writeFileSync).mockImplementation(() => undefined);
+    });
+
+    test('should publish the versioning data once in the site theme and keep the theme of the user', () => {
         parseVersioningData();
 
         expect(state.vitepressConfig.themeConfig).toEqual({
             logo: '/logo.png',
             versioning: {
                 routes: { 'v2.x': [ 'v2.x/index.md' ] },
-                labels: { 'v1.x': 'v1.x (LTS)' },
-                versions: [ 'v2.x', 'v1.x' ],
+                labels: { 'v2.x': 'v2.x', 'v1.x': 'v1.x (LTS)' },
+                versions: [ 'v2.x', 'v1.x', 'v0.x' ],
                 latestVersion: 'v2.x',
+                hidden: [ 'v0.x' ],
                 locales: [ 'de' ]
             }
         });
+    });
+
+    test('should write the listed versions to versions.json, then run the user hook', async () => {
+        const userBuildEnd = xJet.fn();
+        state.vitepressConfig.buildEnd = userBuildEnd;
+
+        parseVersioningData();
+        await state.vitepressConfig.buildEnd({ outDir: '/out' });
+
+        expect(writeFileSync).toHaveBeenCalledWith('/out/versions.json', JSON.stringify({
+            latest: 'v2.x',
+            versions: [{ name: 'v2.x', label: 'v2.x' }, { name: 'v1.x', label: 'v1.x (LTS)' }]
+        }));
+        expect(userBuildEnd).toHaveBeenCalledWith({ outDir: '/out' });
     });
 });
