@@ -335,6 +335,29 @@ export interface VersionsConfigInterface {
      */
 
     canonical: boolean;
+
+    /**
+     * Whether search engines leave every version other than the latest one out of their index.
+     *
+     * @remarks
+     * When `true`, the build adds `<meta name="robots" content="noindex">` to every page outside the latest version,
+     * and leaves those pages out of the sitemap when `sitemap.hostname` builds one.
+     * Those pages get no canonical link then, since search engines read a canonical link on a page that they must not
+     * index as a contradiction.
+     * Readers still open every version, and the switchers still list it.
+     *
+     * @default false
+     *
+     * @example
+     * ```ts
+     * const versionsConfig = { latest: 'v2.x', noindex: true };
+     * // /v1.x/guide.html carries the robots meta, and sitemap.xml lists only the pages of v2.x
+     * ```
+     *
+     * @since 3.2.0
+     */
+
+    noindex: boolean;
 }
 
 /**
