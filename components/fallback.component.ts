@@ -39,6 +39,86 @@ export interface RoutePartsInterface {
 }
 
 /**
+ * Finds the index of the version segment in a page path.
+ *
+ * @param segments - The segments of the page path
+ * @param locale - The locale prefix of the page, empty for the root locale
+ * @returns `1` when the locale leads the path, `0` otherwise
+ *
+ * @remarks
+ * The version sits in the first segment of the path, or in the second one when a locale leads it.
+ *
+ * @since 3.2.0
+ */
+
+function versionIndex(segments: Array<string>, locale: string): number {
+    return locale && segments[0] === locale ? 1 : 0;
+}
+
+/**
+ * Reads the version that a page belongs to.
+ *
+ * @param relativePath - The path of the page, such as `de/v1.x/guide.md`
+ * @param locale - The locale prefix of the page, empty for the root locale
+ * @param versioning - The versioning data of the site
+ * @returns The name of the version, or the latest version when the path names none
+ *
+ * @remarks
+ * A page with no version segment, such as the home page at the root, belongs to the latest version.
+ *
+ * @example
+ * ```ts
+ * pageVersion('de/v1.x/guide.md', 'de', versioning); // 'v1.x'
+ * pageVersion('index.md', '', versioning);           // 'v2.x'
+ * ```
+ *
+ * @since 3.2.0
+ */
+
+export function pageVersion(relativePath: string, locale: string, versioning: VersioningPluginInterface): string {
+    const segments = relativePath.split('/');
+    const candidate = segments[versionIndex(segments, locale)];
+
+    return versioning.versions.includes(candidate) ? candidate : versioning.latestVersion;
+}
+
+/**
+ * Builds the link to a page in another version.
+ *
+ * @param relativePath - The path of the page, such as `de/v2.x/guide.md`
+ * @param locale - The locale prefix of the page, empty for the root locale
+ * @param version - The name of the version that the link points at
+ * @param versioning - The versioning data of the site
+ * @returns The route of the page in that version, starting with a slash
+ *
+ * @remarks
+ * The link keeps the locale and the page of the reader.
+ * When the version never published that page, the link falls back to the home page of the version in the locale,
+ * and when the locale has no pages in that version either, to the home page of the version itself.
+ *
+ * @example
+ * ```ts
+ * versionLink('de/v2.x/guide.md', 'de', 'v1.x', versioning); // '/de/v1.x/guide.md'
+ * versionLink('v2.x/config.md', '', 'v1.x', versioning);     // '/v1.x/index.md', v1.x has no config page
+ * ```
+ *
+ * @since 3.2.0
+ */
+
+export function versionLink(relativePath: string, locale: string, version: string, versioning: VersioningPluginInterface): string {
+    const page = relativePath.split('/');
+    const index = versionIndex(page, locale);
+    page.splice(index, versioning.versions.includes(page[index]) ? 1 : 0, version);
+
+    const path = page.join('/');
+    const home = [ ...page.slice(0, index + 1), 'index.md' ].join('/');
+    const routes = versioning.routes?.[version];
+    if (!routes || routes.includes(path)) return `/${ path }`;
+
+    return routes.includes(home) ? `/${ home }` : `/${ version }/`;
+}
+
+/**
  * Turns the path of an address into the route of the page it names.
  *
  * @param pathname - The path of the address, without the site base, query, or hash

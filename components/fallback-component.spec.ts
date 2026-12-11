@@ -3,7 +3,9 @@
  */
 
 import { URL as NodeURL } from 'url';
-import { installVersionFallback, pathToRoute, resolveLatestRoute, resolveSwitchRoute, routeToPath, splitRoute } from './fallback.component';
+import {
+    installVersionFallback, pageVersion, pathToRoute, resolveLatestRoute, resolveSwitchRoute, routeToPath, splitRoute, versionLink
+} from './fallback.component';
 
 /**
  * Tests
@@ -19,6 +21,42 @@ const versioning = {
         'v1.x': [ 'v1.x/index.md', 'v1.x/hooks.md' ]
     }
 };
+
+describe('pageVersion', () => {
+    test.each`
+        path                   | locale  | version
+        ${ 'de/v1.x/guide.md' } | ${ 'de' } | ${ 'v1.x' }
+        ${ 'next/guide.md' }    | ${ '' }   | ${ 'next' }
+        ${ 'index.md' }         | ${ '' }   | ${ 'v2.x' }
+        ${ 'de/index.md' }      | ${ 'de' } | ${ 'v2.x' }
+    `('should read $version from $path', ({ path, locale, version }: any) => {
+        expect(pageVersion(path, locale, versioning)).toBe(version);
+    });
+});
+
+describe('versionLink', () => {
+    test.each`
+        path                   | locale  | version   | link
+        ${ 'v2.x/guide.md' }    | ${ '' }   | ${ 'next' } | ${ '/next/guide.md' }
+        ${ 'de/v2.x/index.md' } | ${ 'de' } | ${ 'next' } | ${ '/de/next/index.md' }
+        ${ 'index.md' }         | ${ '' }   | ${ 'next' } | ${ '/next/index.md' }
+        ${ 'next/guide.md' }    | ${ '' }   | ${ 'v2.x' } | ${ '/v2.x/guide.md' }
+    `('should keep the page of $path in $version', ({ path, locale, version, link }: any) => {
+        expect(versionLink(path, locale, version, versioning)).toBe(link);
+    });
+
+    test.each`
+        path                   | locale  | version   | link
+        ${ 'v2.x/guide.md' }    | ${ '' }   | ${ 'v1.x' } | ${ '/v1.x/index.md' }
+        ${ 'de/v2.x/index.md' } | ${ 'de' } | ${ 'v1.x' } | ${ '/v1.x/' }
+    `('should fall back to $link when $version lacks the page of $path', ({ path, locale, version, link }: any) => {
+        expect(versionLink(path, locale, version, versioning)).toBe(link);
+    });
+
+    test('should keep the page when the site lists no routes of the version', () => {
+        expect(versionLink('v2.x/any.md', '', 'v1.x', { versions: versioning.versions, latestVersion: 'v2.x' })).toBe('/v1.x/any.md');
+    });
+});
 
 describe('pathToRoute', () => {
     test.each`
