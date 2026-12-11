@@ -132,6 +132,24 @@ docs/
         └── guide/
 ```
 
+## Archiving a version
+
+[@viteplus/versions-cli](https://github.com/viteplus/versions-cli) is the command line companion of this plugin.
+It freezes a release line in one command, instead of copying folders by hand:
+
+```bash
+pnpm add -D @viteplus/versions-cli
+
+npx viteplus-versions archive v3.2.x   # copy docs/src as last committed into docs/archive/v3.2.x
+npx viteplus-versions list             # every version with its label, role, and folder
+npx viteplus-versions remove v1.0.x    # report what would go, add --yes to delete it
+```
+
+It reads your `defineVersionedConfig` through VitePress, so it sees the same versions and folders as your build.
+`archive` leaves uncommitted edits out of the frozen copy, warns about relative links that would leave it,
+and prints the settings left to change, such as `current`. It never rewrites your config.
+See the [versions-cli guide](https://viteplus.github.io/versions-cli/v1.0.x/guide.html) for every command and option.
+
 ## Localization
 
 Add locale subfolders under `src` and each `archive/<version>`; the default URL layout is `locale/version/source`.
@@ -288,7 +306,8 @@ GitHub. See the [contributing guidelines](CONTRIBUTING.md) for setup and convent
 [Documentation](https://viteplus.github.io/versions/),
 [GitHub Repository](https://github.com/viteplus/versions),
 [Issue Tracker](https://github.com/viteplus/versions/issues),
-[npm Package](https://www.npmjs.com/package/@viteplus/versions)
+[npm Package](https://www.npmjs.com/package/@viteplus/versions),
+[versions-cli](https://viteplus.github.io/versions-cli/v1.0.x/guide.html)
 
 ## License
 
