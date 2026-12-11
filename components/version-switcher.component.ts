@@ -9,7 +9,7 @@ import type { Ref, ComputedRef } from 'vue';
  */
 
 import { computed, ref } from 'vue';
-import { useData, useRouter } from 'vitepress';
+import { useVersion } from './version.component';
 
 /**
  * The versioning state that the plugin hands to the theme.
@@ -394,7 +394,7 @@ export interface VersionSwitcherInterface {
  * @returns The bindings that the template renders {@link VersionSwitcherInterface}
  *
  * @remarks
- * The composable reads the router and the site data, so only the setup function of the component may call it.
+ * The composable reads the site data through {@link useVersion}, so only the setup function of the component may call it.
  * The versions come from `props.versioningPlugin`, or else from `themeConfig.versioning` of the site.
  *
  * @example
@@ -408,54 +408,26 @@ export interface VersionSwitcherInterface {
  */
 
 export function useVersionSwitcher(props: PropsInterface): VersionSwitcherInterface {
-    const router = useRouter();
-    const { site, theme } = useData();
     const isOpen = ref(false);
-
-    const plugin = computed<VersioningPluginInterface>(
-        () => props.versioningPlugin ?? theme.value.versioning ?? { versions: [], latestVersion: '' }
-    );
-
-    const versionSet = computed(() => new Set(plugin.value.versions));
-    const locale = computed(() => site.value.locales[site.value.localeIndex ?? '']?.link?.replace(/\//g, '') || '');
-    const segments = computed(() => router.route.data.relativePath.split('/'));
-    const versionIndex = computed(() => (segments.value[0] === locale.value ? 1 : 0));
-
-    const activeVersion = computed(() => {
-        const candidate = segments.value[versionIndex.value];
-
-        return versionSet.value.has(candidate) ? candidate : plugin.value.latestVersion;
-    });
+    const { versioning, version: activeVersion, latest, label, link } = useVersion(props);
+    const versions = computed(() => versioning.value.versions);
 
     function versionText(version: string): string {
         const tag = props.latestLabel ?? 'latest';
-        const label = plugin.value.labels?.[version] ?? version;
-        const tagged = tag && version === plugin.value.latestVersion && label.toLowerCase() !== tag.toLowerCase();
+        const text = label(version);
+        const tagged = tag && version === latest.value && text.toLowerCase() !== tag.toLowerCase();
 
-        return tagged ? `${ label } (${ tag })` : label;
-    }
-
-    function createVersionMenuItem(version: string): VersionMenuItemInterface {
-        const index = versionIndex.value;
-        const page = [ ...segments.value ];
-        page.splice(index, versionSet.value.has(page[index]) ? 1 : 0, version);
-
-        const path = page.join('/');
-        const home = [ ...page.slice(0, index + 1), 'index.md' ].join('/');
-        const routes = plugin.value.routes?.[version];
-        if (!routes || routes.includes(path)) return { text: versionText(version), link: `/${ path }` };
-
-        return { text: versionText(version), link: routes.includes(home) ? `/${ home }` : `/${ version }/` };
+        return tagged ? `${ text } (${ tag })` : text;
     }
 
     return {
         isOpen,
-        versions: computed(() => plugin.value.versions),
-        hasVersions: computed(() => versionSet.value.size > 1),
+        versions,
+        hasVersions: computed(() => versions.value.length > 1),
         activeVersion,
         activeVersionText: computed(() => versionText(activeVersion.value)),
-        availableVersions: computed(() => plugin.value.versions.filter((version: string) => version !== activeVersion.value)),
-        createVersionMenuItem,
+        availableVersions: computed(() => versions.value.filter((version: string) => version !== activeVersion.value)),
+        createVersionMenuItem: (version: string): VersionMenuItemInterface => ({ text: versionText(version), link: link(version) }),
         toggle: () => (isOpen.value = !isOpen.value)
     };
 }
