@@ -112,6 +112,24 @@ export interface VersioningPluginInterface {
      */
 
     locales?: Array<string>;
+
+    /**
+     * The names of the versions that the switcher leaves out of its list.
+     *
+     * @remarks
+     * A hidden version still counts as a version, so its pages, links, and fallbacks keep working.
+     * The switcher only lists it while the reader is on one of its pages.
+     *
+     * @example
+     * ```ts
+     * const { hidden } = versioningPlugin;
+     * hidden; // [ 'v0.x' ]
+     * ```
+     *
+     * @since 3.2.0
+     */
+
+    hidden?: Array<string>;
 }
 
 /**
@@ -276,7 +294,10 @@ export interface VersionSwitcherInterface {
     isOpen: Ref<boolean>;
 
     /**
-     * The names of every published version, in menu order.
+     * The names of the versions that the menu lists, in menu order.
+     *
+     * @remarks
+     * Hidden versions are left out, unless the reader is on one of their pages.
      *
      * @example
      * ```ts
@@ -410,7 +431,9 @@ export interface VersionSwitcherInterface {
 export function useVersionSwitcher(props: PropsInterface): VersionSwitcherInterface {
     const isOpen = ref(false);
     const { versioning, version: activeVersion, latest, label, link } = useVersion(props);
-    const versions = computed(() => versioning.value.versions);
+    const versions = computed(() => versioning.value.versions.filter(
+        (version: string) => version === activeVersion.value || !versioning.value.hidden?.includes(version)
+    ));
 
     function versionText(version: string): string {
         const tag = props.latestLabel ?? 'latest';
