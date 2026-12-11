@@ -20,6 +20,15 @@ the previous lines see [Earlier releases](#earlier-releases).
 - **Added**: The build writes [`versions.json`](guide/config/configuration#version-manifest) with the latest version and
   the listed versions with their labels, for tools outside the site.
 
+- **Added**: [`noindex`](guide/config/configuration#noindex) keeps every version but the latest out of search
+  engines, with a robots meta on each page and a sitemap without those pages.
+
+- **Added**: With Algolia, the search stays inside the version of the page: every page names its version in a
+  `docsearch:version` meta, and every version filters on it, see [Search](guide/config/configuration#search).
+
+- **Changed**: The `VersionSwitcher` keeps the query and the `#section` anchor of the address when the other version
+  has the same page.
+
 - **Changed**: `vue` is listed as an optional peer dependency, since the components import it.
 
 ## Earlier releases
