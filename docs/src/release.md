@@ -14,6 +14,12 @@ the previous lines see [Earlier releases](#earlier-releases).
 - **Added**: [`canonical`](guide/config/configuration#canonical), on by default, adds a canonical link from every page
   outside the latest version to the same page in the latest version, so search engines rank the latest docs first.
 
+- **Added**: [`hidden`](guide/config/configuration#hidden) on a version keeps it built and reachable by its URL,
+  and leaves it out of the version switchers.
+
+- **Added**: The build writes [`versions.json`](guide/config/configuration#version-manifest) with the latest version and
+  the listed versions with their labels, for tools outside the site.
+
 - **Changed**: `vue` is listed as an optional peer dependency, since the components import it.
 
 ## Earlier releases
