@@ -154,6 +154,26 @@ export interface VersionOptionsInterface {
      */
 
     path: string;
+
+    /**
+     * Whether the switchers leave the version out of their lists.
+     *
+     * @remarks
+     * A hidden version is still built and served at `/<name>/`, so old links keep working,
+     * but the version switchers and `versions.json` skip it.
+     * On its own pages the switcher still names it as the active version.
+     * The latest version is always listed, so `hidden` has no effect on it.
+     *
+     * @example
+     * ```ts
+     * const options: VersionOptionsInterface = { hidden: true };
+     * // /v0.x/ still opens, and the switchers no longer offer v0.x
+     * ```
+     *
+     * @since 3.2.0
+     */
+
+    hidden: boolean;
 }
 
 /**
