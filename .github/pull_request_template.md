@@ -1,4 +1,4 @@
-<!-- Tip: use a Conventional Commits title (feat:, fix:, docs: ...) so a label is applied automatically. -->
+<!-- Tip: use a Conventional Commits title (feature:, bugfix:, docs: ...) so a label is applied automatically. -->
 
 ## What and why
 
