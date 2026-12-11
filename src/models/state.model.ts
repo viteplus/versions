@@ -9,8 +9,8 @@ import type { VersionsConfigInterface, VitepressConfigInterface } from '@interfa
  * Imports
  */
 
+import { xterm } from '@remotex-labs/xansi';
 import { Injectable } from '@remotex-labs/xinject';
-import { xterm } from '@remotex-labs/xansi/xterm.component';
 import { getLanguageOnly } from '@components/locale.component';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'fs';
 import { isAbsolute, join, posix, relative, resolve, sep } from 'path';
