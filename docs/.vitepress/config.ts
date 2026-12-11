@@ -34,7 +34,8 @@ const pages: Array<DefaultTheme.SidebarItem> = [
             { text: 'Navigation', link: '/guide/features/navigation' },
             { text: 'Version Switchers', link: '/guide/features/switchers' },
             { text: 'Addresses Without a Version', link: '/guide/features/unversioned' },
-            { text: 'Version Banner', link: '/guide/features/banner' }
+            { text: 'Version Banner', link: '/guide/features/banner' },
+            { text: 'Command Line', link: '/guide/features/cli' }
         ]
     },
     {

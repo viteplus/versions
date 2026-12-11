@@ -219,6 +219,12 @@ docs/
 
 The directory is created for you, with a `.gitkeep`, if it does not exist.
 
+::: info 🧊 Archive from the command line
+`npx viteplus-versions archive <name>` from [versions-cli](https://viteplus.github.io/versions-cli/v1.0.x/guide.html)
+copies the sources into a new subfolder of this directory. Pass `--archive` when you renamed it.
+See [Command Line](../features/cli).
+:::
+
 ::: tip Directory names never reach the URL
 `sources` and `archive` are filesystem locations only. With `sources: 'content'` the current version
 is still served under its `current` label.

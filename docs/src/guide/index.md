@@ -106,6 +106,13 @@ Both directory names are configurable through [`sources`](./config/configuration
 [`archive`](./config/configuration#archive). They are filesystem locations only, so renaming them
 does not change a single URL.
 
+::: tip 🧊 Archiving a release
+[versions-cli](https://viteplus.github.io/versions-cli/v1.0.x/guide.html) freezes a release line in one command:
+`npx viteplus-versions archive v2.0` copies `docs/src` as git last committed it into `docs/archive/v2.0`,
+and prints the settings left to change. `list` and `remove` show and clean up the versions.
+See [Command Line](./features/cli) for the whole workflow.
+:::
+
 ## Core Features
 
 ### Version Switching
@@ -229,3 +236,4 @@ export default {
 - [Localization](./features/locales) - set up multilingual documentation
 - [Version Switcher](./features/switchers) - customize the switcher component
 - [Release Notes](../release) - what changed in each release
+- [Command Line](./features/cli) - archive, list, and remove versions with versions-cli
