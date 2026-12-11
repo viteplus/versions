@@ -17,6 +17,7 @@ import { parseLocale } from '@components/locale.component';
 import { parseSidebars } from '@components/sidebar.component';
 import { parseLatestEntry } from '@components/latest.component';
 import { parseVersionLinks } from '@components/links.component';
+import { parseCanonical } from '@components/canonical.component';
 import { parseVersioningData } from '@components/switcher.component';
 import { parseRoutesComponent } from '@components/rewrites.component';
 import { defaultConfiguration } from '@constants/configuration.constant';
@@ -45,6 +46,7 @@ export function defineVersionedConfig(userConfiguration: PartialConfigurationTyp
     parseVersioningData();
     parseVersionLinks();
     parseLatestEntry();
+    parseCanonical();
     parseNavs();
     parseSidebars();
 
