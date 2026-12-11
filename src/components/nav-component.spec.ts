@@ -508,6 +508,7 @@ describe('parseNavs', () => {
     test('should initialize missing themeConfig for a locale', () => {
         const mockState = {
             versionsList: [ 'v1.0.0' ],
+            listedVersions: [ 'v1.0.0' ],
             versionsConfig: {
                 current: 'v1.0.0',
                 versionSwitcher: {

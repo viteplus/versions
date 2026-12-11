@@ -256,7 +256,7 @@ export function normalizeNavs(state: StateModel): Record<string, Array<NavItemTy
         normalizeNav(globalResults, state.configuration.themeConfig.nav as NavType);
     }
 
-    const switcher = versionSwitcher(state.versionsConfig, state.versionsList, state.latest, state.labels);
+    const switcher = versionSwitcher(state.versionsConfig, state.listedVersions, state.latest, state.labels);
     if(switcher) globalResults.root.push(switcher);
 
     if (!localesKeys.length) return globalResults;
