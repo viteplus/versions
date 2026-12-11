@@ -1,0 +1,66 @@
+/*
+ * The banner is a full-width bar that the layout makes room for through --vp-layout-top-height.
+ * Below 960px the nav scrolls away, so the bar stays fixed at the top of the viewport.
+ * From 960px on it sits fixed under the navbar, and the nav and the sidebar move back to the top.
+ */
+
+:root:has(.VPVersionBanner) {
+    --vp-layout-top-height: 40px;
+}
+
+.VPVersionBanner {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: var(--vp-z-index-layout-top);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    height: var(--vp-layout-top-height);
+    padding: 0 24px;
+    border-bottom: 1px solid var(--vp-c-divider);
+    background-color: var(--vp-c-bg);
+    background-image: linear-gradient(var(--vp-c-warning-soft), var(--vp-c-warning-soft));
+    color: var(--vp-c-text-1);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.VPVersionBanner .text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.VPVersionBanner .link {
+    flex-shrink: 0;
+    color: var(--vp-c-warning-1);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.VPVersionBanner .link:hover {
+    color: var(--vp-c-warning-2);
+}
+
+@media (min-width: 960px) {
+    .VPVersionBanner {
+        top: var(--vp-nav-height);
+        z-index: calc(var(--vp-z-index-nav) - 1);
+        font-size: 14px;
+    }
+
+    :root:has(.VPVersionBanner) .VPNav {
+        top: 0;
+    }
+
+    :root:has(.VPVersionBanner) .VPSidebar {
+        top: 0;
+        padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height));
+    }
+}
