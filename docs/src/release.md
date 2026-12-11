@@ -5,8 +5,8 @@ the previous lines see [Earlier releases](#earlier-releases).
 
 ## v3.2.0
 
-- **Added**: [`VersionBanner`](guide/features/banner) shows a notice on every page outside the latest version, with a
-  link to the same page in the latest version. Its texts take props, so each locale can translate them.
+- **Added**: [`VersionBanner`](guide/features/banner) shows a bar under the navbar on every page outside the latest
+  version, with a link to the same page in the latest version. Its texts take props, so each locale can translate them.
 
 - **Added**: [`useVersion`](guide/features/banner#building-your-own), exported as `@viteplus/versions/version`, gives a
   theme component the version of the page, the latest version, and links to the same page in any version.

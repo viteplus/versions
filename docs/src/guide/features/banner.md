@@ -1,12 +1,12 @@
 # Version Banner
 
 A reader who lands on an old page from a search result cannot tell that newer docs exist. The `VersionBanner`
-component shows a notice on every page outside the [`latest`](../config/configuration#latest) version, with a link to
+component shows a full-width bar on every page outside the [`latest`](../config/configuration#latest) version, with a link to
 the same page in the latest version.
 
 ## Adding the Banner
 
-Place the component in a slot of the default layout, such as `doc-before`:
+Place the component in the `layout-top` slot of the default layout:
 
 ```ts
 // docs/.vitepress/theme/index.ts
@@ -17,7 +17,7 @@ import VersionBanner from '@viteplus/versions/components/version-banner.componen
 export default {
     extends: DefaultTheme,
     Layout: () => h(DefaultTheme.Layout, null, {
-        'doc-before': () => h(VersionBanner) // [!code focus]
+        'layout-top': () => h(VersionBanner) // [!code focus]
     })
 };
 ```
@@ -44,7 +44,16 @@ h(VersionBanner, {
 })
 ```
 
-The banner uses the `warning` style of the default theme, so it follows the colors of your site.
+## Where the Banner Sits
+
+On a wide screen the bar sits fixed directly under the navbar and spans the whole width, sidebar included.
+On a narrow screen the navbar scrolls away, so the bar stays fixed at the top of the screen instead.
+The banner sets `--vp-layout-top-height` to its own height while it shows,
+and the default theme moves the content, the sidebar, and the outline down by that much, so nothing hides behind it.
+On a page of the latest version the banner renders nothing and the layout stays as it is.
+
+It takes its colors from the `warning` tokens of the default theme, so it follows the light and dark mode of your site.
+A long text is cut off with an ellipsis on a narrow screen, and the link always stays visible.
 
 ## Building Your Own
 
