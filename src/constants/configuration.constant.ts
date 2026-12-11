@@ -53,6 +53,7 @@ export const scriptFileSystem = {
  *   - `archive` pointing to `"archive"`.
  *   - `hooks.rewritesHook` bound to the default {@link rewritesHook}.
  *   - Empty `versions` settings, so every version keeps its name as its label.
+ *   - `canonical` set to `true`, so older versions point search engines at the latest one.
  *   - A `versionSwitcher` enabled with label `"Switch Version"` and
  *     `includeCurrentVersion` set to `true`.
  * - A `vue.script.fs` that reads the file system through Node, see {@link scriptFileSystem}.
@@ -92,7 +93,8 @@ export const defaultConfiguration: ConfigurationInterface = {
             text: 'Switch Version',
             includeCurrentVersion: true
         },
-        versions: {}
+        versions: {},
+        canonical: true
     },
     vue: {
         script: {
