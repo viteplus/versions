@@ -192,6 +192,39 @@ export class StateModel {
     readonly labels: Record<string, string> = {};
 
     /**
+     * The names of the versions that the switchers leave out.
+     *
+     * @remarks
+     * These are the versions whose `versionsConfig.versions` entry sets `hidden`, without the latest version,
+     * which the switchers always list.
+     *
+     * @example
+     * ```ts
+     * state.hidden; // [ 'v0.x' ]
+     * ```
+     *
+     * @since 3.2.0
+     */
+
+    readonly hidden: Array<string> = [];
+
+    /**
+     * The names of the versions that the switchers list, in the order of {@link versionsList}.
+     *
+     * @example
+     * ```ts
+     * state.listedVersions; // [ 'next', 'v2.x', 'v1.x' ]
+     * ```
+     *
+     * @see hidden
+     * @since 3.2.0
+     */
+
+    get listedVersions(): Array<string> {
+        return this.versionsList.filter(version => !this.hidden.includes(version));
+    }
+
+    /**
      * Maps the URL prefix of each locale to its key in the user configuration.
      *
      * @remarks
@@ -360,7 +393,10 @@ export class StateModel {
         }
 
         this.latest = latest || current;
-        for (const version of this.versionsList) this.labels[version] = versions[version]?.label ?? version;
+        for (const version of this.versionsList) {
+            this.labels[version] = versions[version]?.label ?? version;
+            if (versions[version]?.hidden && version !== this.latest) this.hidden.push(version);
+        }
         this.initializeLocalesMap();
 
         return this;
