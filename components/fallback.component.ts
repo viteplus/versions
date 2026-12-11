@@ -89,23 +89,27 @@ export function pageVersion(relativePath: string, locale: string, versioning: Ve
  * @param locale - The locale prefix of the page, empty for the root locale
  * @param version - The name of the version that the link points at
  * @param versioning - The versioning data of the site
+ * @param suffix - The query and hash of the address, such as `?tab=npm#install`, kept on the same page only
  * @returns The route of the page in that version, starting with a slash
  *
  * @remarks
- * The link keeps the locale and the page of the reader.
+ * The link keeps the locale and the page of the reader, and the `suffix` with them.
  * When the version never published that page, the link falls back to the home page of the version in the locale,
  * and when the locale has no pages in that version either, to the home page of the version itself.
+ * A fallback drops the `suffix`, since its anchor belongs to the page that the link left.
  *
  * @example
  * ```ts
- * versionLink('de/v2.x/guide.md', 'de', 'v1.x', versioning); // '/de/v1.x/guide.md'
- * versionLink('v2.x/config.md', '', 'v1.x', versioning);     // '/v1.x/index.md', v1.x has no config page
+ * versionLink('de/v2.x/guide.md', 'de', 'v1.x', versioning, '#setup'); // '/de/v1.x/guide.md#setup'
+ * versionLink('v2.x/config.md', '', 'v1.x', versioning, '#setup');     // '/v1.x/index.md', v1.x has no config page
  * ```
  *
  * @since 3.2.0
  */
 
-export function versionLink(relativePath: string, locale: string, version: string, versioning: VersioningPluginInterface): string {
+export function versionLink(
+    relativePath: string, locale: string, version: string, versioning: VersioningPluginInterface, suffix: string = ''
+): string {
     const page = relativePath.split('/');
     const index = versionIndex(page, locale);
     page.splice(index, versioning.versions.includes(page[index]) ? 1 : 0, version);
@@ -113,7 +117,7 @@ export function versionLink(relativePath: string, locale: string, version: strin
     const path = page.join('/');
     const home = [ ...page.slice(0, index + 1), 'index.md' ].join('/');
     const routes = versioning.routes?.[version];
-    if (!routes || routes.includes(path)) return `/${ path }`;
+    if (!routes || routes.includes(path)) return `/${ path }${ suffix }`;
 
     return routes.includes(home) ? `/${ home }` : `/${ version }/`;
 }

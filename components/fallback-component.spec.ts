@@ -53,6 +53,11 @@ describe('versionLink', () => {
         expect(versionLink(path, locale, version, versioning)).toBe(link);
     });
 
+    test('should keep the query and hash on the same page and drop them on a fallback', () => {
+        expect(versionLink('v2.x/guide.md', '', 'next', versioning, '?a=1#setup')).toBe('/next/guide.md?a=1#setup');
+        expect(versionLink('v2.x/guide.md', '', 'v1.x', versioning, '?a=1#setup')).toBe('/v1.x/index.md');
+    });
+
     test('should keep the page when the site lists no routes of the version', () => {
         expect(versionLink('v2.x/any.md', '', 'v1.x', { versions: versioning.versions, latestVersion: 'v2.x' })).toBe('/v1.x/any.md');
     });
