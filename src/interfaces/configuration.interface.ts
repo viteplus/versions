@@ -291,6 +291,29 @@ export interface VersionsConfigInterface {
      */
 
     versions: Record<string, VersionOptionsInterface>;
+
+    /**
+     * Whether the pages of other versions point search engines at the same page in the latest version.
+     *
+     * @remarks
+     * When `true`, the build adds `<link rel="canonical">` to every page outside the latest version
+     * whose page the latest version also publishes,
+     * so search results lead to the latest docs instead of splitting between copies.
+     * The link is absolute when `sitemap.hostname` is set and starts at the site base otherwise.
+     * Set it to `false` when the site writes canonical links of its own.
+     *
+     * @default true
+     *
+     * @example
+     * ```ts
+     * const versionsConfig = { latest: 'v2.x', canonical: true };
+     * // the head of /v1.x/guide.html links /v2.x/guide.html as canonical
+     * ```
+     *
+     * @since 3.2.0
+     */
+
+    canonical: boolean;
 }
 
 /**
