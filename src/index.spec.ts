@@ -11,12 +11,13 @@ import type { MockState } from '@remotex-labs/xjet';
 import { defineVersionedConfig } from './index';
 import { StateModel } from '@models/state.model';
 import { forceInject } from '@remotex-labs/xinject';
+import { parseSeo } from '@components/seo.component';
 import { parseNavs } from '@components/nav.component';
 import { parseLocale } from '@components/locale.component';
+import { parseAlgolia } from '@components/search.component';
 import { parseSidebars } from '@components/sidebar.component';
 import { parseLatestEntry } from '@components/latest.component';
 import { parseVersionLinks } from '@components/links.component';
-import { parseCanonical } from '@components/canonical.component';
 import { parseRoutesComponent } from '@components/rewrites.component';
 import { defaultConfiguration } from '@constants/configuration.constant';
 
@@ -32,7 +33,8 @@ describe('defineVersionedConfig', () => {
     let mockParseRoutes: MockState<any>;
     let mockParseLinks: MockState<any>;
     let mockParseLatest: MockState<any>;
-    let mockParseCanonical: MockState<any>;
+    let mockParseSeo: MockState<any>;
+    let mockParseAlgolia: MockState<any>;
 
     beforeEach(() => {
         xJet.resetAllMocks();
@@ -43,7 +45,8 @@ describe('defineVersionedConfig', () => {
         mockParseRoutes = xJet.mock(parseRoutesComponent).mockImplementation(<any> (() => {}));
         mockParseLinks = xJet.mock(parseVersionLinks).mockImplementation(<any> (() => {}));
         mockParseLatest = xJet.mock(parseLatestEntry).mockImplementation(<any> (() => {}));
-        mockParseCanonical = xJet.mock(parseCanonical).mockImplementation(<any> (() => {}));
+        mockParseSeo = xJet.mock(parseSeo).mockImplementation(<any> (() => {}));
+        mockParseAlgolia = xJet.mock(parseAlgolia).mockImplementation(<any> (() => {}));
     });
 
     test('should merge user configuration with default and return VitePress config', () => {
@@ -66,7 +69,8 @@ describe('defineVersionedConfig', () => {
         expect(mockParseRoutes).toHaveBeenCalled();
         expect(mockParseLinks).toHaveBeenCalled();
         expect(mockParseLatest).toHaveBeenCalled();
-        expect(mockParseCanonical).toHaveBeenCalled();
+        expect(mockParseSeo).toHaveBeenCalled();
+        expect(mockParseAlgolia).toHaveBeenCalled();
 
         expect(result).toBe(mockState.vitepressConfig);
     });
