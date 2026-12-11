@@ -11,13 +11,14 @@ import type { PartialConfigurationType } from '@interfaces/configuration.interfa
 
 import { StateModel } from '@models/state.model';
 import { forceInject } from '@remotex-labs/xinject';
+import { parseSeo } from '@components/seo.component';
 import { parseNavs } from '@components/nav.component';
 import { deepMerge } from '@components/object.component';
 import { parseLocale } from '@components/locale.component';
+import { parseAlgolia } from '@components/search.component';
 import { parseSidebars } from '@components/sidebar.component';
 import { parseLatestEntry } from '@components/latest.component';
 import { parseVersionLinks } from '@components/links.component';
-import { parseCanonical } from '@components/canonical.component';
 import { parseVersioningData } from '@components/switcher.component';
 import { parseRoutesComponent } from '@components/rewrites.component';
 import { defaultConfiguration } from '@constants/configuration.constant';
@@ -46,7 +47,8 @@ export function defineVersionedConfig(userConfiguration: PartialConfigurationTyp
     parseVersioningData();
     parseVersionLinks();
     parseLatestEntry();
-    parseCanonical();
+    parseSeo();
+    parseAlgolia();
     parseNavs();
     parseSidebars();
 
