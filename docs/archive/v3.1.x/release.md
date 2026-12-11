@@ -6,7 +6,8 @@ What changed in the `v3.1.x` line of `@viteplus/versions`. For the lines before 
 ::: info
 This line is archived and no longer maintained. See the [current release notes](/release) for the
 `v3.2.x` line, which adds a banner on the pages of other versions, a `useVersion` composable for themes,
-canonical links that point search engines at the latest version, hidden versions, and a `versions.json` manifest.
+canonical links or `noindex` for older versions, Algolia search per version, hidden versions,
+and a `versions.json` manifest.
 :::
 
 ## v3.1.1

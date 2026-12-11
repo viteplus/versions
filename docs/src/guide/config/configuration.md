@@ -32,6 +32,7 @@ export default defineVersionedConfig({
 | `versionSwitcher`    | `object` or `false`                   | The version dropdown, `false` disables it                 |
 | `hooks.rewritesHook` | `(source, version, locale) => string` | Maps a content file to its final URL                      |
 | `canonical`          | `boolean`                             | Canonical links from other versions to the latest         |
+| `noindex`            | `boolean`                             | Keeps every version but the latest out of search engines  |
 
 Every option has a default, listed under [Defaults](#defaults).
 
@@ -254,6 +255,34 @@ outside the latest version that the latest version also publishes:
 
 Set `canonical: false` when the site writes canonical links of its own.
 
+## `noindex`
+
+Some sites want only the latest version in search results. With `noindex: true`, every page outside the latest
+version gets a robots meta, and the sitemap leaves it out:
+
+```html
+<!-- in the head of /v1.x/guide.html, with latest: 'v2.x' -->
+<meta name="robots" content="noindex">
+```
+
+Those pages get no canonical link then, since search engines read a canonical link on a page they must not index as
+a contradiction. Readers still open every version, and the switchers still list it.
+The sitemap filter runs before a `sitemap.transformItems` hook of your own. `noindex` is `false` by default.
+
+## Search
+
+Local search already stays inside the version of the page: every version is a VitePress locale,
+and VitePress builds one search index per locale.
+
+Algolia keeps one index for the whole site, so the plugin passes the version on to it:
+
+- Every page carries `<meta name="docsearch:version" content="v1.x">`.
+- Every version gets a `search.options.locales` entry whose `facetFilters` add `version:<name>`, on top of the
+  `searchParameters` and the per-locale settings you configured.
+
+Configure the DocSearch crawler to read that meta into a `version` attribute and to declare `version` as a facet,
+or the filtered searches return nothing.
+
 ## Defaults
 
 Anything you omit falls back to:
@@ -273,7 +302,8 @@ const defaultConfiguration = {
             text: 'Switch Version',
             includeCurrentVersion: true
         },
-        canonical: true
+        canonical: true,
+        noindex: false
     }
 };
 ```

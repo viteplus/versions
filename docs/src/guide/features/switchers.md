@@ -137,7 +137,7 @@ export default defineVersionedConfig({
 The `VersionSwitcher` component offers significant advantages:
 
 1. **Preserves Navigation Context**: When switching versions, it keeps your position in the documentation by carrying
-   the current page path across.
+   the current page path across, with its query and `#section` anchor when the version has the same page.
 2. **Locale Support**: Maintains the current locale when switching between versions.
 3. **Responsive Design**: Adapts to both desktop and mobile viewports with appropriate styling.
 4. **Custom Styling**: Can be styled to match your theme's design system.
