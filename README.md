@@ -29,6 +29,7 @@ VitePress v1.6.4 and the v2.x line.
 - **Release branching**: draft the next release at `/next/` with `latest` pointing at the stable version, and label versions such as `v1.x (LTS)`.
 - **Per-version navigation**: give every version its own nav and sidebar, or share one configuration across all of them.
 - **Version switcher**: a built-in `VersionSwitcher` component that lists every version and switches between them.
+- **Version banner**: a `VersionBanner` component that tells readers of an old version where the latest page is, and canonical links that point search engines there too.
 - **Version-aware localization**: full multi-language support, with locale and version combined into clean URLs.
 - **Smart URL rewriting**: automatic, predictable paths, customizable through a `rewritesHook`.
 - **Drop-in**: wraps VitePress's config and keeps every native VitePress feature.
