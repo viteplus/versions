@@ -9,9 +9,9 @@ import type { PropsInterface, VersioningPluginInterface } from './version-switch
  * Imports
  */
 
-import { computed } from 'vue';
 import { useData } from 'vitepress';
 import { pageVersion, versionLink } from './fallback.component';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 /**
  * The version of the current page and the links between versions, as {@link useVersion} exposes them.
@@ -130,10 +130,15 @@ export interface VersionInterface {
      * @param version - The name of the version that the link points at
      * @returns The route of the page, see {@link versionLink}
      *
+     * @remarks
+     * The link keeps the query and the hash of the address, so the reader lands on the same section,
+     * unless the version lacks the page and the link falls back to a home page.
+     * Both join the link once the page runs in the browser, so the server render never differs from the first client one.
+     *
      * @example
      * ```ts
-     * // on /de/v2.x/guide.md
-     * link('v1.x'); // '/de/v1.x/guide.md'
+     * // on /de/v2.x/guide.md#setup
+     * link('v1.x'); // '/de/v1.x/guide.md#setup'
      * ```
      *
      * @since 3.2.0
@@ -175,6 +180,13 @@ export function useVersion(props: Pick<PropsInterface, 'versioningPlugin'> = {})
     const latest = computed(() => versioning.value.latestVersion);
     const order = (name: string): number => versioning.value.versions.indexOf(name);
 
+    // the query and hash only exist in the browser, so they join the links after hydration
+    const suffix = ref('');
+    const sync = (): string => (suffix.value = `${ location.search }${ location.hash }`);
+    onMounted(() => (sync(), window.addEventListener('hashchange', sync)));
+    onUnmounted(() => window.removeEventListener('hashchange', sync));
+    watch(() => page.value.relativePath, () => typeof location !== 'undefined' && sync());
+
     return {
         versioning,
         version,
@@ -182,6 +194,6 @@ export function useVersion(props: Pick<PropsInterface, 'versioningPlugin'> = {})
         isLatest: computed(() => version.value === latest.value),
         isPrerelease: computed(() => order(version.value) < order(latest.value)),
         label: (name: string): string => versioning.value.labels?.[name] ?? name,
-        link: (name: string): string => versionLink(page.value.relativePath, locale.value, name, versioning.value)
+        link: (name: string): string => versionLink(page.value.relativePath, locale.value, name, versioning.value, suffix.value)
     };
 }
