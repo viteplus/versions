@@ -53,12 +53,17 @@ describe('parseCanonical', () => {
         await expect(head('next/index.md')).resolves.toEqual([[ 'link', { rel: 'canonical', href: '/docs/v2.x/' }]]);
     });
 
-    test('should start the link with the sitemap hostname and follow cleanUrls', async () => {
-        Object.assign(state.vitepressConfig, { base: '/', cleanUrls: true, sitemap: { hostname: 'https://a.com/' } });
+    test.each`
+        base         | hostname                   | href
+        ${ '/' }      | ${ 'https://a.com' }        | ${ 'https://a.com/v2.x/f%C3%BCr' }
+        ${ '/docs/' } | ${ 'https://a.com/docs' }   | ${ 'https://a.com/docs/v2.x/f%C3%BCr' }
+        ${ '/docs/' } | ${ 'https://a.com/docs/' }  | ${ 'https://a.com/docs/v2.x/f%C3%BCr' }
+    `('should start the link with the sitemap hostname $hostname as the sitemap does, without adding the base', async ({ base, hostname, href }: any) => {
+        Object.assign(state.vitepressConfig, { base, cleanUrls: true, sitemap: { hostname } });
 
         parseCanonical();
 
-        await expect(head('v1.x/für.md')).resolves.toEqual([[ 'link', { rel: 'canonical', href: 'https://a.com/v2.x/f%C3%BCr' }]]);
+        await expect(head('v1.x/für.md')).resolves.toEqual([[ 'link', { rel: 'canonical', href }]]);
     });
 
     test('should keep the head of the user hook and add nothing to a page of the latest version', async () => {

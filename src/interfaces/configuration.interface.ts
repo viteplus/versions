@@ -320,6 +320,7 @@ export interface VersionsConfigInterface {
      * whose page the latest version also publishes,
      * so search results lead to the latest docs instead of splitting between copies.
      * The link is absolute when `sitemap.hostname` is set and starts at the site base otherwise.
+     * As in the sitemap of VitePress, a hostname of a site below a base includes that base, such as `https://a.com/docs/`.
      * Set it to `false` when the site writes canonical links of its own.
      *
      * @default true
