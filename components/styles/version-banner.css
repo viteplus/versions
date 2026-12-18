@@ -1,7 +1,14 @@
 /*
- * The banner is a full-width bar that the layout makes room for through --vp-layout-top-height.
+ * The banner is a bar that the layout makes room for through --vp-layout-top-height.
  * Below 960px the nav scrolls away, so the bar stays fixed at the top of the viewport.
- * From 960px on it sits fixed under the navbar, and the nav and the sidebar move back to the top.
+ * From 960px on it sits fixed under the navbar and spans the content column only: the sidebar keeps its own place,
+ * so its scroll area never runs under the bar.
+ *
+ * The colors come from a tone: a class named by the type and prereleaseType props that sets
+ * --vp-version-banner-tone-1 (link), --vp-version-banner-tone-2 (link hover) and --vp-version-banner-tone-soft
+ * (background). The color prop sets the three from one color instead, and a theme can add tones of its own.
+ * Each final color can still be overridden with --vp-version-banner-bg, --vp-version-banner-text,
+ * --vp-version-banner-link, --vp-version-banner-link-hover and --vp-version-banner-border.
  */
 
 :root:has(.VPVersionBanner) {
@@ -9,10 +16,13 @@
 }
 
 .VPVersionBanner {
+    --vp-version-banner-tone-1: var(--vp-c-warning-1);
+    --vp-version-banner-tone-2: var(--vp-c-warning-2);
+    --vp-version-banner-tone-soft: var(--vp-c-warning-soft);
+
     position: fixed;
     top: 0;
-    right: 0;
-    left: 0;
+    inset-inline: 0;
     z-index: var(--vp-z-index-layout-top);
     display: flex;
     gap: 8px;
@@ -20,13 +30,59 @@
     justify-content: center;
     height: var(--vp-layout-top-height);
     padding: 0 24px;
-    border-bottom: 1px solid var(--vp-c-divider);
+    border-bottom: 1px solid var(--vp-version-banner-border, var(--vp-c-divider));
     background-color: var(--vp-c-bg);
-    background-image: linear-gradient(var(--vp-c-warning-soft), var(--vp-c-warning-soft));
-    color: var(--vp-c-text-1);
+    background-image: linear-gradient(
+        var(--vp-version-banner-bg, var(--vp-version-banner-tone-soft)),
+        var(--vp-version-banner-bg, var(--vp-version-banner-tone-soft))
+    );
+    color: var(--vp-version-banner-text, var(--vp-c-text-1));
     font-size: 13px;
     font-weight: 500;
     line-height: 1;
+}
+
+.VPVersionBanner.info {
+    --vp-version-banner-tone-1: var(--vp-c-text-2);
+    --vp-version-banner-tone-2: var(--vp-c-text-1);
+    --vp-version-banner-tone-soft: var(--vp-c-default-soft);
+}
+
+.VPVersionBanner.success {
+    --vp-version-banner-tone-1: var(--vp-c-green-1);
+    --vp-version-banner-tone-2: var(--vp-c-green-2);
+    --vp-version-banner-tone-soft: var(--vp-c-green-soft);
+}
+
+.VPVersionBanner.note {
+    --vp-version-banner-tone-1: var(--vp-c-note-1);
+    --vp-version-banner-tone-2: var(--vp-c-note-2);
+    --vp-version-banner-tone-soft: var(--vp-c-note-soft);
+}
+
+.VPVersionBanner.tip {
+    --vp-version-banner-tone-1: var(--vp-c-tip-1);
+    --vp-version-banner-tone-2: var(--vp-c-tip-2);
+    --vp-version-banner-tone-soft: var(--vp-c-tip-soft);
+}
+
+.VPVersionBanner.important {
+    --vp-version-banner-tone-1: var(--vp-c-important-1);
+    --vp-version-banner-tone-2: var(--vp-c-important-2);
+    --vp-version-banner-tone-soft: var(--vp-c-important-soft);
+}
+
+.VPVersionBanner.caution {
+    --vp-version-banner-tone-1: var(--vp-c-caution-1);
+    --vp-version-banner-tone-2: var(--vp-c-caution-2);
+    --vp-version-banner-tone-soft: var(--vp-c-caution-soft);
+}
+
+.VPVersionBanner.danger,
+.VPVersionBanner.error {
+    --vp-version-banner-tone-1: var(--vp-c-danger-1);
+    --vp-version-banner-tone-2: var(--vp-c-danger-2);
+    --vp-version-banner-tone-soft: var(--vp-c-danger-soft);
 }
 
 .VPVersionBanner .text {
@@ -37,7 +93,7 @@
 
 .VPVersionBanner .link {
     flex-shrink: 0;
-    color: var(--vp-c-warning-1);
+    color: var(--vp-version-banner-link, var(--vp-version-banner-tone-1));
     font-weight: 600;
     white-space: nowrap;
     text-decoration: underline;
@@ -45,7 +101,33 @@
 }
 
 .VPVersionBanner .link:hover {
-    color: var(--vp-c-warning-2);
+    color: var(--vp-version-banner-link-hover, var(--vp-version-banner-tone-2));
+}
+
+.VPVersionBanner.dismissible {
+    padding-inline-end: 44px;
+}
+
+.VPVersionBanner .dismiss {
+    position: absolute;
+    inset-inline-end: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    opacity: 0.6;
+    transition: opacity 0.25s, background-color 0.25s;
+}
+
+.VPVersionBanner .dismiss:hover,
+.VPVersionBanner .dismiss:focus-visible {
+    background-color: var(--vp-version-banner-bg, var(--vp-version-banner-tone-soft));
+    opacity: 1;
 }
 
 @media (min-width: 960px) {
@@ -55,12 +137,18 @@
         font-size: 14px;
     }
 
-    :root:has(.VPVersionBanner) .VPNav {
-        top: 0;
+    :root:has(.VPSidebar) .VPVersionBanner {
+        inset-inline-start: var(--vp-sidebar-width);
     }
 
+    :root:has(.VPVersionBanner) .VPNav,
     :root:has(.VPVersionBanner) .VPSidebar {
         top: 0;
-        padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height));
+    }
+}
+
+@media (min-width: 1440px) {
+    :root:has(.VPSidebar) .VPVersionBanner {
+        inset-inline-start: calc((100% - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
     }
 }
