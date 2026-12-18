@@ -110,7 +110,7 @@ export default defineVersionedConfig({
         ]
     ],
     versionsConfig: {
-        current: 'v3.2.x',
+        current: 'v3.3.x',
         versionSwitcher: false
     },
     themeConfig: {
