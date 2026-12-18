@@ -6,7 +6,7 @@ What changed in the `v3.2.x` line of `@viteplus/versions`. For the lines before 
 ::: info
 This line is archived and no longer maintained. See the [current release notes](/release) for the
 `v3.3.x` line, which keeps the version banner off the sidebar, colors it with a tone or a color of your own,
-and lets readers close it.
+gives a single version its own banner, and lets readers close it.
 :::
 
 ## v3.2.0
