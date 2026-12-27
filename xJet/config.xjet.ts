@@ -10,8 +10,12 @@ import type { xJetConfig } from '@remotex-labs/xjet';
 
 export default {
     parallel: 5,
-    logLevel: 'Debug',
+    logLevel: 'debug',
+    coverageAll: true,
+    coverageInclude: [ 'src/**', 'components/**' ],
     build: {
-        platform: 'node'
+        platform: 'node',
+        external: [ 'vue' ],
+        alias: { vitepress: './xJet/stubs/vitepress.stub.ts' }
     }
-} as xJetConfig;
+} satisfies xJetConfig;
