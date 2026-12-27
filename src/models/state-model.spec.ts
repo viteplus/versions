@@ -26,7 +26,10 @@ describe('StateModel', () => {
 
     test('should throw if sourcesPath does not exist', () => {
         mockExistsSync.mockReturnValueOnce(false);
+        xJet.spyOn(console, 'error').mockImplementation(() => undefined);
+
         expect(() => new StateModel()).toThrow(/Source directory/);
+        expect(console.error).toHaveBeenCalledWith(expect.anything(), expect.stringContaining('Source directory'));
     });
 
     test('should create archive directory if it does not exist', () => {
@@ -197,6 +200,28 @@ describe('StateModel', () => {
 
         const state = new StateModel(customConfig as any);
         expect(state.vitepressConfig).toEqual({ customKey: 'customValue' });
+    });
+
+    test('vitepressConfig should keep the themeConfig without its nav and sidebar', () => {
+        mockExistsSync.mockReturnValue(true);
+        const configuration: any = {
+            themeConfig: { logo: '/logo.svg', nav: [{ text: 'Guide' }], sidebar: [{ text: 'Intro' }] },
+            locales: { root: { lang: 'en' } },
+            rewrites: { 'a.md': 'b.md' },
+            versionsConfig: defaultConfiguration.versionsConfig
+        };
+
+        expect(new StateModel(configuration).vitepressConfig).toEqual({
+            themeConfig: { logo: '/logo.svg' },
+            locales: {},
+            rewrites: {}
+        });
+    });
+
+    test('vitepressConfig should read an unset themeConfig as an empty one', () => {
+        mockExistsSync.mockReturnValue(true);
+
+        expect(new StateModel(<any> { themeConfig: undefined, versionsConfig: defaultConfiguration.versionsConfig }).vitepressConfig).toEqual({ themeConfig: {} });
     });
 
     describe('the locale prefixes that init resolves', () => {
