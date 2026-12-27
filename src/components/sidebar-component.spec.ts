@@ -268,6 +268,17 @@ describe('normalizeSidebars', () => {
 
         expect(result['de/v1']).toBeUndefined();
     });
+
+    test('should read the global sidebar into the root locale when the site has no locales', () => {
+        const state = <any> {
+            ...mockState,
+            configuration: { locales: {}, themeConfig: { sidebar: [{ text: 'GlobalItem', link: '/global/' }] } },
+            vitepressConfig: { locales: { root: {} } },
+            localesMap: {}
+        };
+
+        expect(normalizeSidebars(state).root['/']).toEqual([{ text: 'GlobalItem', link: '/global/' }]);
+    });
 });
 
 describe('parseSidebars', () => {
