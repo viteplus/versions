@@ -2,10 +2,8 @@
  * Imports
  */
 
-import { URL as NodeURL } from 'url';
-import {
-    installVersionFallback, pageVersion, pathToRoute, resolveLatestRoute, resolveSwitchRoute, routeToPath, splitRoute, versionLink
-} from './fallback.component';
+import { resolveSwitchRoute, routeToPath, splitRoute, versionLink } from './fallback.component';
+import { installVersionFallback, pageVersion, pathToRoute, resolveLatestRoute } from './fallback.component';
 
 /**
  * Tests
@@ -158,14 +156,8 @@ describe('installVersionFallback', () => {
     beforeEach(() => {
         xJet.restoreAllMocks();
 
-        // the test sandbox has no global URL, which every browser and Node provide
-        (<any> globalThis).URL ??= NodeURL;
-        (<any> globalThis).window = { location: { href: 'https://a.com/docs/' } };
+        xJet.stubGlobal('window', { location: { href: 'https://a.com/docs/' } });
         router = { go: xJet.fn(async () => undefined), route: { data: { relativePath: 'v1.x/hooks.md' } } };
-    });
-
-    afterEach(() => {
-        delete (<any> globalThis).window;
     });
 
     test('should move a language switch onto a missing page through the router, keeping the query and hash', async () => {
@@ -182,21 +174,17 @@ describe('installVersionFallback', () => {
         expect(router.go).toHaveBeenCalledWith('/docs/v2.x/guide.html#top');
     });
 
-    const passing = [
-        [ 'a page that exists', '/docs/v2.x/guide.html' ],
-        [ 'a missing page that is no switch', '/docs/v1.x/missing.html' ],
-        [ 'a link that names no version and no latest page', '/docs/hooks.html' ],
-        [ 'an address outside the site base', '/other/de/v1.x/hooks.html' ]
-    ];
+    test.each([
+        { case: 'a page that exists', to: '/docs/v2.x/guide.html' },
+        { case: 'a missing page that is no switch', to: '/docs/v1.x/missing.html' },
+        { case: 'a link that names no version and no latest page', to: '/docs/hooks.html' },
+        { case: 'an address outside the site base', to: '/other/de/v1.x/hooks.html' }
+    ])('should let $case through', async ({ to }) => {
+        installVersionFallback(router, siteData);
 
-    for (const [ name, to ] of passing) {
-        test(`should let ${ name } through`, async () => {
-            installVersionFallback(router, siteData);
-
-            await expect(router.onBeforeRouteChange(to)).resolves.toBeUndefined();
-            expect(router.go).not.toHaveBeenCalled();
-        });
-    }
+        await expect(router.onBeforeRouteChange(to)).resolves.toBeUndefined();
+        expect(router.go).not.toHaveBeenCalled();
+    });
 
     test('should let the first load through, which has no page to switch from', async () => {
         router.route.data = undefined;
